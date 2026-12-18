@@ -1,0 +1,7 @@
+import React from 'react';
+import { useEffect,useState } from 'react';
+import { Link } from 'react-router-dom';
+import api from '../services/api';
+import StockTable from '../components/StockTable';
+import TradeModal from '../components/TradeModal';
+export default function Watchlist(){const [stocks,setStocks]=useState([]);const [tradeStock,setTradeStock]=useState(null);const [toast,setToast]=useState('');const load=()=>api.get('/watchlist').then(r=>setStocks(r.data.stocks));useEffect(()=>{load()},[]);const remove=async id=>{await api.post(`/watchlist/${id}`);load();setToast('Removed from watchlist');setTimeout(()=>setToast(''),2000)};return <><div className="page-heading"><div><span className="eyebrow">KEEP AN EYE ON IT</span><h1>Your watchlist</h1><p>A shortlist of stocks you're interested in.</p></div><Link className="outline-btn" to="/markets">Find stocks</Link></div>{toast&&<div className="toast">{toast}</div>}<section className="panel market-page-panel"><div className="panel-heading"><div><h3>Saved stocks</h3><p>{stocks.length} stocks saved</p></div></div><StockTable stocks={stocks} onTrade={setTradeStock} onWatch={remove} watchlist={stocks.map(s=>s._id)}/>{!stocks.length&&<div className="empty-state">Your watchlist is empty. Browse the <Link to="/markets">markets</Link> and tap the star to save stocks.</div>}</section>{tradeStock&&<TradeModal stock={tradeStock} onClose={()=>setTradeStock(null)} onSuccess={m=>{setToast(m);load()}}/>}</>}

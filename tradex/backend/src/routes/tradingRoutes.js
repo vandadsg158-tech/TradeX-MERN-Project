@@ -1,0 +1,11 @@
+import { Router } from 'express';
+import auth from '../middleware/auth.js';
+import { trade, portfolio, transactions, toggleWatchlist, getWatchlist } from '../controllers/tradingController.js';
+const router = Router();
+router.use(auth);
+router.post('/trade', trade);
+router.get('/portfolio', portfolio);
+router.get('/transactions', transactions);
+router.get('/watchlist', getWatchlist);
+router.post('/watchlist/:stockId', toggleWatchlist);
+export default router;
